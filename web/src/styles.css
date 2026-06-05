@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tighten the page defaults; tailwind handles most of this but
+   we want consistent typography and no scroll bounce on graph pages. */
+
+@layer base {
+  html, body, #root {
+    @apply h-full bg-ice-50 text-ice-900;
+  }
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11"; /* Inter stylistic tweaks */
+  }
+  a {
+    @apply text-rink no-underline hover:underline;
+  }
+}
+
+/* Small reusable utility classes that aren't worth a component file. */
+@layer components {
+  .container-app {
+    @apply max-w-6xl mx-auto px-4 sm:px-6;
+  }
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-ice-200;
+  }
+  .btn-primary {
+    @apply bg-rink text-white px-4 py-2 rounded-lg font-medium
+           hover:bg-rink-dark transition-colors
+           disabled:bg-ice-400 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply text-rink px-3 py-2 rounded-lg font-medium
+           hover:bg-ice-100 transition-colors;
+  }
+  .input {
+    @apply w-full px-4 py-2.5 rounded-lg border border-ice-300
+           bg-white text-ice-900 placeholder:text-ice-500
+           focus:outline-none focus:ring-2 focus:ring-rink focus:border-transparent;
+  }
+  .chip {
+    @apply inline-flex items-center px-2 py-0.5 rounded-md
+           bg-ice-100 text-ice-700 text-xs font-medium;
+  }
+  .chip-active {
+    @apply bg-rink text-white;
+  }
+}

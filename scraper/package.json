@@ -1,0 +1,29 @@
+{
+  "name": "nhl-graph-scraper",
+  "version": "0.1.0",
+  "description": "Scrapes NHL game data to build a player relationship graph.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "scrape": "tsx src/cli.ts",
+    "build-static": "tsx src/build-static.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "bottleneck": "^2.19.5",
+    "dotenv": "^16.4.5",
+    "graphology": "^0.25.4",
+    "graphology-layout-forceatlas2": "^0.10.1",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

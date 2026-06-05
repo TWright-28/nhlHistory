@@ -1,0 +1,22 @@
+{
+  "name": "nhlhistory",
+  "version": "1.0.0",
+  "description": "NHL Graph - a static, CDN-served explorer of the NHL player relationship graph.",
+  "scripts": {
+    "dev": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "build-data": "npm run build-static --prefix scraper"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TWright-28/nhlHistory.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/TWright-28/nhlHistory/issues"
+  },
+  "homepage": "https://github.com/TWright-28/nhlHistory#readme"
+}

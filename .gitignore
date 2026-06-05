@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+**/dist/
+
+# Vercel
+.vercel/
+**/.vercel/
+
+# Headshots are served from the weserv/NHL CDN — not self-hosted.
+web/public/headshots/
+# NOTE: web/public/data/ IS committed on purpose — the Neon DB is gone, so this
+# pre-built JSON is the only copy and the site can't be deployed without it.
+
+# Backups / archives
+*.tar.gz
+
+# Logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
