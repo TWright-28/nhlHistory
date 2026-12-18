@@ -7,7 +7,7 @@
     "build": "npm run build --prefix web",
     "build-data": "npm run build-static --prefix scraper",
     "typecheck": "npm run typecheck --prefix web && npm run typecheck --prefix scraper",
-    "lint": "eslint web/src scraper/src scripts web/shot.mjs eslint.config.mjs .claude/hooks",
+    "lint": "eslint web/src web/contract scraper/src scripts web/shot.mjs eslint.config.mjs .claude/hooks",
     "ratchet": "node scripts/ratchet.mjs",
     "test": "node --test \"scripts/*.test.mjs\" && npm run test --prefix web",
     "check": "npm run typecheck && npm run lint && npm run ratchet && npm run test && npm run build"
