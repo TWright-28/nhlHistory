@@ -7,7 +7,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["web/src/**/*.{ts,tsx}", "scraper/src/**/*.ts"],
+    files: ["web/src/**/*.{ts,tsx}", "web/contract/**/*.ts", "scraper/src/**/*.ts"],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },

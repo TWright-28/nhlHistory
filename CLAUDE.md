@@ -24,6 +24,7 @@ Run from the repository root, on Node 24.
 | No new comments | `scripts/ratchet.mjs` |
 | No new `console.log`, non-null `!` or `eslint-disable` | `scripts/ratchet.mjs` |
 | Path finding is correct | `web/src/lib/bfs.test.ts` |
+| The data parses, links up, and no player or edge count drops below `main` | `web/contract/data.test.ts` |
 | The site builds | `vite build` |
 
 The ratchet compares each changed file with where the branch left `main`.
