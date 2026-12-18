@@ -205,11 +205,11 @@ function git(args: string[]): string | null {
   }
 }
 
-function counts(read: (relativePath: string) => unknown, graphNames: string[]): Map<string, number> {
+function counts(read: (relativePath: string) => unknown, loadGraph: (name: string) => Graph, graphNames: string[]): Map<string, number> {
   const result = new Map<string, number>();
   result.set("players/index.json players", asArray(read("players/index.json"), "players/index.json").length);
   for (const name of graphNames) {
-    const { players, edges } = asGraph(read(`graph/${name}.json`));
+    const { players, edges } = loadGraph(name);
     result.set(`graph/${name}.json players`, Object.keys(players).length);
     result.set(`graph/${name}.json edges`, edges.length);
   }
@@ -237,12 +237,12 @@ describe("counts", () => {
       .filter((path) => path.endsWith(".json"))
       .map((path) => path.slice(`${prefix}graph/`.length).replace(/\.json$/, ""));
     if (baseGraphs.length === 0) throw new Error(`found no graph files under ${prefix}graph/ at ${base}`);
-    const before = counts(readAtBase, baseGraphs);
+    const before = counts(readAtBase, (name) => asGraph(readAtBase(`graph/${name}.json`)), baseGraphs);
     const currentGraphs = new Set(readdirSync(join(DATA_DIR, "graph")).map((name) => name.replace(/\.json$/, "")));
     const problems = baseGraphs
       .filter((name) => !currentGraphs.has(name))
       .map((name) => `graph/${name}.json existed at ${base} and is gone`);
-    const after = counts(readData, baseGraphs.filter((name) => currentGraphs.has(name)));
+    const after = counts(readData, graph, baseGraphs.filter((name) => currentGraphs.has(name)));
     for (const [key, count] of before) {
       const now = after.get(key);
       if (now !== undefined && now < count) problems.push(`${key} went from ${count} to ${now}`);
