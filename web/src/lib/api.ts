@@ -18,6 +18,7 @@ import type {
 import { getPlayerData } from "./playerChunks";
 import { loadPlayerIndex, searchPlayers as searchLocally } from "./search";
 import type { StaticGraphData } from "./graphTypes";
+import { partnerEdges } from "./partnerEdges";
 
 const DATA_BASE = "/data";
 
@@ -75,48 +76,7 @@ export async function getPlayerEdges(
   // if the user visited /explore). No separate edge data in player chunks.
   const graph = await getStaticGraph(edgeType);
 
-  type Edge = { partner: PlayerEdgesResponse["edges"][0]["partner"]; counts: PlayerEdgesResponse["edges"][0]["counts"]; firstSeason: number; lastSeason: number };
-
-  // Merge by partner. For directed types (goal_assist) a player can appear as
-  // both the source and target of edges with the same partner - combine them
-  // into one row so the partner isn't listed twice and the total matches the
-  // explore graph's view.
-  const byPartner = new Map<number, Edge>();
-  for (const [a, b, total, firstSeason, lastSeason] of graph.edges) {
-    const partnerId = a === id ? b : b === id ? a : null;
-    if (partnerId === null) continue;
-    const existing = byPartner.get(partnerId);
-    if (existing) {
-      existing.counts.total += total;
-      existing.firstSeason = Math.min(existing.firstSeason, firstSeason);
-      existing.lastSeason = Math.max(existing.lastSeason, lastSeason);
-      continue;
-    }
-    const p = graph.players[partnerId];
-    if (!p) continue;
-    const nameParts = p.name.split(" ");
-    byPartner.set(partnerId, {
-      partner: {
-        id: partnerId,
-        firstName: nameParts[0] ?? "",
-        lastName: nameParts.slice(1).join(" "),
-        position: p.pos,
-        headshotUrl: p.headshotUrl,
-        active: false,
-      },
-      counts: { total, regularSeason: 0, playoff: 0, preseason: 0 },
-      firstSeason,
-      lastSeason,
-    });
-  }
-  const edges: Edge[] = Array.from(byPartner.values());
-  edges.sort((a, b) => b.counts.total - a.counts.total);
-
-  return {
-    playerId: id,
-    edgeType,
-    edges: params.limit ? edges.slice(0, params.limit) : edges,
-  };
+  return { playerId: id, edgeType, edges: partnerEdges(graph, id, params.limit) };
 }
 
 // player timeline
