@@ -1,8 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countPatterns, increases } from "./ratchet.mjs";
+import { RULES, findPatterns, newPatterns } from "./ratchet.mjs";
 
-const counted = (name, text) => countPatterns(name, text);
+const counted = (name, text) => {
+  const counts = Object.fromEntries(Object.keys(RULES).map((rule) => [rule, 0]));
+  for (const { rule } of findPatterns(name, text)) counts[rule] += 1;
+  return counts;
+};
+
+const file = (path, beforeText, afterText) => ({ path, basePath: path, beforeText, afterText });
+const reported = (files, elsewhere) => newPatterns(files, elsewhere).map(({ path, rule, rise }) => `${path} ${rule} +${rise}`);
 
 test("line, block and trailing comments are each counted", () => {
   const text = ["// one", "const a = 1; // two", "/* three */", "const b = 2;"].join("\n");
@@ -58,8 +65,44 @@ test("other file types are ignored", () => {
   assert.equal(counted("a.md", "// not code\n").comment, 0);
 });
 
-test("only a count that rose is reported", () => {
-  const before = { comment: 5, console_log: 1, non_null: 2, eslint_disable: 0 };
-  const after = { comment: 4, console_log: 2, non_null: 2, eslint_disable: 0 };
-  assert.deepEqual(increases(before, after), [{ rule: "console_log", before: 1, after: 2 }]);
+const withNote = "// joins both directions\nexport const join = (a: number) => a;\n";
+const withoutNote = "export const join = (a: number) => a;\n";
+
+test("a new comment is reported with its text", () => {
+  const found = newPatterns([file("a.ts", withoutNote, withNote)]);
+  assert.deepEqual(found, [{ path: "a.ts", rule: "comment", rise: 1, texts: ["// joins both directions"] }]);
+});
+
+test("a comment kept in place is not reported", () => {
+  assert.deepEqual(reported([file("a.ts", withNote, `${withNote}export const b = 1;\n`)]), []);
+});
+
+test("a comment moved into a new file is not reported", () => {
+  assert.deepEqual(reported([file("a.ts", withNote, withoutNote), file("b.ts", null, withNote)]), []);
+});
+
+test("a comment copied into a new file while the original stays is reported", () => {
+  assert.deepEqual(reported([file("a.ts", withNote, withNote), file("b.ts", null, withNote)]), ["b.ts comment +1"]);
+});
+
+test("a comment moved out of a deleted file is not reported", () => {
+  assert.deepEqual(reported([file("a.ts", withNote, null), file("b.ts", null, withNote)]), []);
+});
+
+test("a comment reworded in place is not reported", () => {
+  assert.deepEqual(reported([file("a.ts", withNote, `// joins both ways\n${withoutNote}`)]), []);
+});
+
+test("a non-null assertion renamed in place is not reported", () => {
+  assert.deepEqual(reported([file("a.ts", "const a = m.get(1)!;\n", "const a = map.get(1)!;\n")]), []);
+});
+
+test("moving a comment out does not make room for a new one in the same file", () => {
+  const files = [file("a.ts", withNote, `// something new\n${withoutNote}`), file("b.ts", null, withNote)];
+  assert.deepEqual(reported(files), ["a.ts comment +1"]);
+});
+
+test("on save, a comment still present in another file is not reported", () => {
+  const elsewhere = findPatterns("a.ts", withNote);
+  assert.deepEqual(reported([file("b.ts", null, withNote)], elsewhere), []);
 });
