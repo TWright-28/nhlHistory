@@ -5,7 +5,12 @@
   "scripts": {
     "dev": "npm run dev --prefix web",
     "build": "npm run build --prefix web",
-    "build-data": "npm run build-static --prefix scraper"
+    "build-data": "npm run build-static --prefix scraper",
+    "typecheck": "npm run typecheck --prefix web && npm run typecheck --prefix scraper",
+    "lint": "eslint web/src scraper/src scripts web/shot.mjs eslint.config.mjs .claude/hooks",
+    "ratchet": "node scripts/ratchet.mjs",
+    "test": "node --test \"scripts/*.test.mjs\" && npm run test --prefix web",
+    "check": "npm run typecheck && npm run lint && npm run ratchet && npm run test && npm run build"
   },
   "repository": {
     "type": "git",
@@ -18,5 +23,12 @@
   "bugs": {
     "url": "https://github.com/TWright-28/nhlHistory/issues"
   },
-  "homepage": "https://github.com/TWright-28/nhlHistory#readme"
+  "homepage": "https://github.com/TWright-28/nhlHistory#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
 }
