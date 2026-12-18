@@ -8,7 +8,7 @@
  * Usage:
  *   cd scraper && npm run build-static
  */
-import { mkdir, writeFile, access } from "fs/promises";
+import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import Graph from "graphology";
@@ -59,15 +59,6 @@ async function ensureDir(dir: string): Promise<void> {
 async function writeJson(filePath: string, data: unknown): Promise<void> {
   await ensureDir(path.dirname(filePath));
   await writeFile(filePath, JSON.stringify(data), "utf8");
-}
-
-async function fileExists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 // DB loaders

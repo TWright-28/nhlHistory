@@ -1,0 +1,35 @@
+# nhlHistory
+
+A static explorer of the NHL player graph. `web` is the React and Vite site,
+deployed by Vercel from `main`. `scraper` builds the JSON in `web/public/data`.
+
+## Commands
+
+Run from the repository root, on Node 24.
+
+- `npm run check`: everything below, in order. Run it before a pull request.
+- `npm run typecheck`, `npm run lint`, `npm run ratchet`, `npm run test`,
+  `npm run build`
+
+## Checks
+
+| Rule | What enforces it |
+|---|---|
+| Types hold, strict mode | `tsc` in `web` and `scraper` |
+| No `any`, no `@ts-ignore`, no empty block, no unused code, `===` only | ESLint (`eslint.config.mjs`) |
+| Hooks are called correctly | ESLint `react-hooks/rules-of-hooks` |
+| No new comments | `scripts/ratchet.mjs` |
+| No new `console.log`, non-null `!` or `eslint-disable` | `scripts/ratchet.mjs` |
+| Path finding is correct | `web/src/lib/bfs.test.ts` |
+| The site builds | `vite build` |
+
+The ratchet compares each changed file with where the branch left `main`.
+Existing cases stay; a count may only go down. On save, a hook runs the ratchet
+and ESLint on the one file. CI runs `npm run check` on every pull request.
+
+## Working here
+
+- A push to `main` redeploys the live site. Work on a branch and open a pull
+  request.
+- `web/public/data` is the only copy of the data. Do not delete or regenerate
+  it without being asked.
