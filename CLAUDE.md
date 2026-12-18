@@ -36,3 +36,17 @@ and ESLint on the one file. CI runs `npm run check` on every pull request.
   request.
 - `web/public/data` is the only copy of the data. Do not delete or regenerate
   it without being asked.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for TWright-28/nhlHistory, via `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
