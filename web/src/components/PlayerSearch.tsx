@@ -25,7 +25,7 @@ const DEBOUNCE_MS = 200;
 
 export function PlayerSearch({
   onSelect,
-  placeholder = "Search players…",
+  placeholder = "Search players...",
   initialValue = "",
   autoFocus = false,
 }: Props) {
@@ -114,7 +114,7 @@ export function PlayerSearch({
       {open && query.trim().length >= 2 && (
         <div className="absolute z-20 mt-1 w-full bg-white border border-ice-200 rounded-lg shadow-lg max-h-80 overflow-auto">
           {loading && results.length === 0 && (
-            <div className="px-4 py-3 text-sm text-ice-500">Searching…</div>
+            <div className="px-4 py-3 text-sm text-ice-500">Searching...</div>
           )}
           {!loading && results.length === 0 && (
             <div className="px-4 py-3 text-sm text-ice-500">

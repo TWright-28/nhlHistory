@@ -86,7 +86,7 @@ export function TeamPage() {
   return (
     <AppShell>
     <div className="container-app py-6 sm:py-10">
-      {teamQuery.isPending && <Loading label="Loading team…" />}
+      {teamQuery.isPending && <Loading label="Loading team..." />}
       {teamQuery.error && <ErrorBlock error={teamQuery.error} />}
 
       {team && (

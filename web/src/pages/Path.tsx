@@ -117,7 +117,7 @@ export function PathPage() {
         </div>
 
         <div className="mt-6">
-          {graphQuery.isPending && <Loading label="Loading graph…" />}
+          {graphQuery.isPending && <Loading label="Loading graph..." />}
           {graphQuery.error && <ErrorBlock error={graphQuery.error} />}
           {result && <PathDisplay result={result} />}
         </div>

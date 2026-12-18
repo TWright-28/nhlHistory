@@ -80,7 +80,7 @@ export function HomePage() {
           <div className="space-y-3">
             <PlayerSearch
               onSelect={setFromPlayer}
-              placeholder="First player…"
+              placeholder="First player..."
               initialValue={
                 fromPlayer
                   ? `${fromPlayer.firstName} ${fromPlayer.lastName}`
@@ -92,7 +92,7 @@ export function HomePage() {
             )}
             <PlayerSearch
               onSelect={setToPlayer}
-              placeholder="Second player…"
+              placeholder="Second player..."
               initialValue={
                 toPlayer
                   ? `${toPlayer.firstName} ${toPlayer.lastName}`
@@ -182,7 +182,7 @@ export function HomePage() {
               </button>
             ))}
             {teamsQuery.isPending && (
-              <span className="text-xs text-ice-400 col-span-2 py-2">Loading teams…</span>
+              <span className="text-xs text-ice-400 col-span-2 py-2">Loading teams...</span>
             )}
           </div>
         </div>

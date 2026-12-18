@@ -84,7 +84,7 @@ export function LeaderboardsPage() {
 
       {/* Results */}
       <div className="card">
-        {query.isPending && <Loading label="Loading leaderboard…" />}
+        {query.isPending && <Loading label="Loading leaderboard..." />}
         {query.error && <ErrorBlock error={query.error} />}
         {query.data && metric === "top_pairs" && (
           <div className="divide-y divide-ice-100">

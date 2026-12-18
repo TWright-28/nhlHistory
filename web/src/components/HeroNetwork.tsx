@@ -55,7 +55,7 @@ export function HeroNetwork() {
           ) : (
             <>
               <Loader2 className="w-7 h-7 text-rink animate-spin" />
-              <span className="text-sm text-ice-500">Building the network…</span>
+              <span className="text-sm text-ice-500">Building the network...</span>
             </>
           )}
         </div>

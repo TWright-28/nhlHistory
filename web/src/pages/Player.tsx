@@ -71,7 +71,7 @@ export function PlayerPage() {
 
       {/* Header card */}
       <div className="mt-4">
-        {profileQuery.isPending && <Loading label="Loading player…" />}
+        {profileQuery.isPending && <Loading label="Loading player..." />}
         {profileQuery.error && <ErrorBlock error={profileQuery.error} />}
         {profileQuery.data && (
           <PlayerHeader profile={profileQuery.data} />
@@ -118,7 +118,7 @@ export function PlayerPage() {
       <div className="mt-4">
         {view === "timeline" ? (
           <>
-            {timelineQuery.isPending && <Loading label="Loading career timeline…" />}
+            {timelineQuery.isPending && <Loading label="Loading career timeline..." />}
             {timelineQuery.error && <ErrorBlock error={timelineQuery.error} />}
             {timelineQuery.data && (
               <TimelineView seasons={timelineQuery.data.seasons} />
@@ -126,7 +126,7 @@ export function PlayerPage() {
           </>
         ) : (
           <>
-            {edgesQuery.isPending && <Loading label="Loading connections…" />}
+            {edgesQuery.isPending && <Loading label="Loading connections..." />}
             {edgesQuery.error && <ErrorBlock error={edgesQuery.error} />}
             {edgesQuery.data && profileQuery.data && (
               <>

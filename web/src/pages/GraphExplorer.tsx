@@ -150,7 +150,7 @@ function ExplorerSearch({ onSelect }: { onSelect: (p: PlayerLite) => void }) {
           setQ(e.target.value);
           setOpen(true);
         }}
-        placeholder="Search players…"
+        placeholder="Search players..."
         className="w-full bg-white border border-ice-300 rounded-lg pl-9 pr-3 py-1.5 text-sm text-ice-900 placeholder:text-ice-400 focus:outline-none focus:ring-2 focus:ring-rink focus:border-transparent transition-colors"
       />
       {open && results.length > 0 && (
@@ -190,7 +190,7 @@ function GraphLoading({ edgeType }: { edgeType: string }) {
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-ice-50">
       <Loader2 className="w-8 h-8 text-rink animate-spin" />
       <span className="text-sm text-ice-500">
-        {heavy ? "Building the full opponent network…" : "Building the network…"}
+        {heavy ? "Building the full opponent network..." : "Building the network..."}
       </span>
       {heavy && (
         <span className="text-xs text-ice-400">
@@ -524,7 +524,7 @@ export function GraphExplorerPage() {
             {staticQuery.isFetching ? (
               <div className="flex items-center gap-2 text-xs text-rink">
                 <Loader2 className="w-3 h-3 animate-spin" />
-                <span>Loading…</span>
+                <span>Loading...</span>
               </div>
             ) : meta ? (
               <>

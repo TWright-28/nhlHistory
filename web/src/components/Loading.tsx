@@ -1,4 +1,4 @@
-export function Loading({ label = "Loading…" }: { label?: string }) {
+export function Loading({ label = "Loading..." }: { label?: string }) {
   return (
     <div className="py-12 text-center text-ice-500 text-sm">{label}</div>
   );
