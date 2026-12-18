@@ -558,7 +558,7 @@ async function main(): Promise<void> {
       gamesPlayed: Number(r.games_played),
     }));
 
-    chunks[chunkIdx]![playerId] = {
+    chunks[chunkIdx][playerId] = {
       player: {
         id: playerId,
         firstName: p.first_name, lastName: p.last_name,

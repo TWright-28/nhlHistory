@@ -144,21 +144,21 @@ export const LargeGraphCanvas = forwardRef<LargeGraphCanvasHandle, Props>(
       zoomIn() {
         const cam = sigmaRef.current?.getCamera();
         if (!cam) return;
-        cam.animate({ ratio: cam.getState().ratio / 1.5 }, { duration: 200 });
+        void cam.animate({ ratio: cam.getState().ratio / 1.5 }, { duration: 200 });
       },
       zoomOut() {
         const cam = sigmaRef.current?.getCamera();
         if (!cam) return;
-        cam.animate({ ratio: cam.getState().ratio * 1.5 }, { duration: 200 });
+        void cam.animate({ ratio: cam.getState().ratio * 1.5 }, { duration: 200 });
       },
       fit() {
-        sigmaRef.current?.getCamera().animate(
+        void sigmaRef.current?.getCamera().animate(
           { x: 0.5, y: 0.5, ratio: 1 },
           { duration: 300 },
         );
       },
       home() {
-        sigmaRef.current?.getCamera().animate(
+        void sigmaRef.current?.getCamera().animate(
           { x: 0.5, y: 0.5, ratio: 1, angle: 0 },
           { duration: 300 },
         );
@@ -169,7 +169,7 @@ export const LargeGraphCanvas = forwardRef<LargeGraphCanvasHandle, Props>(
         if (!g || !s || !g.hasNode(nodeId)) return;
         const displayData = s.getNodeDisplayData(nodeId);
         if (!displayData) return;
-        s.getCamera().animate(
+        void s.getCamera().animate(
           { x: displayData.x, y: displayData.y, ratio: 0.05 },
           { duration: 400 },
         );
@@ -207,7 +207,7 @@ export const LargeGraphCanvas = forwardRef<LargeGraphCanvasHandle, Props>(
       const hasPositions = positions && Object.keys(positions).length > 0;
 
       graphData.nodes.forEach((node, i) => {
-        const prePos = hasPositions ? positions![node.id] : undefined;
+        const prePos = hasPositions ? positions[node.id] : undefined;
         let x: number, y: number;
         if (prePos) {
           x = prePos.x;
@@ -248,7 +248,7 @@ export const LargeGraphCanvas = forwardRef<LargeGraphCanvasHandle, Props>(
 
       graphRef.current = graph;
 
-      const sigma = new Sigma(graph, containerRef.current!, {
+      const sigma = new Sigma(graph, containerRef.current, {
         nodeProgramClasses: { image: NodeImageProgram },
         defaultNodeType: "image",
         renderLabels: showLabels,
@@ -333,7 +333,7 @@ export const LargeGraphCanvas = forwardRef<LargeGraphCanvasHandle, Props>(
       sigma.on("doubleClickNode", ({ node }: { node: string }) => {
         const displayData = sigma.getNodeDisplayData(node);
         if (!displayData) return;
-        sigma.getCamera().animate(
+        void sigma.getCamera().animate(
           { x: displayData.x, y: displayData.y, ratio: 0.05 },
           { duration: 400 },
         );
