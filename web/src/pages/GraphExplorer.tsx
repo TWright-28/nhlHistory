@@ -556,7 +556,7 @@ export function GraphExplorerPage() {
           {/* Canvas */}
           <div className="flex-1 relative overflow-hidden">
             {staticQuery.isError ? (
-              <GraphError message={(staticQuery.error as Error)?.message} />
+              <GraphError message={(staticQuery.error)?.message} />
             ) : staticQuery.isPending ? (
               <GraphLoading edgeType={edgeType} />
             ) : !graphData || graphData.nodes.length === 0 ? (

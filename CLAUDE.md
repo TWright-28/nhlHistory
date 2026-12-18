@@ -18,6 +18,9 @@ Run from the repository root, on Node 24.
 | Types hold, strict mode | `tsc` in `web` and `scraper` |
 | No `any`, no `@ts-ignore`, no empty block, no unused code, `===` only | ESLint (`eslint.config.mjs`) |
 | Hooks are called correctly | ESLint `react-hooks/rules-of-hooks` |
+| No forgotten `await`, no promise where a value is expected, every `switch` case handled | ESLint, type-aware rules |
+| No known security flaw in the code | CodeQL (`.github/workflows/codeql.yml`), on every pull request and weekly |
+| No known vulnerable dependency | Dependabot alerts and security updates, on GitHub |
 | No new comments | `scripts/ratchet.mjs` |
 | No new `console.log`, non-null `!` or `eslint-disable` | `scripts/ratchet.mjs` |
 | Path finding is correct | `web/src/lib/bfs.test.ts` |
