@@ -27,9 +27,11 @@ Run from the repository root, on Node 24.
 | The data parses, links up, and no player or edge count drops below `main` | `web/contract/data.test.ts` |
 | The site builds | `vite build` |
 
-The ratchet compares each changed file with where the branch left `main`.
-Existing cases stay; a count may only go down. On save, a hook runs the ratchet
-and ESLint on the one file. CI runs `npm run check` on every pull request.
+The ratchet compares the changed files with where the branch left `main`.
+Existing cases stay, including ones moved from one changed file to another; a
+file's count may only go down. On save, a hook runs the ratchet and ESLint on
+the one file, and a case still present in another file counts as existing until
+the branch check. CI runs `npm run check` on every pull request.
 
 ## Working here
 

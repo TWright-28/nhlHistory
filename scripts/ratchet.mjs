@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { extname } from "node:path";
+import { extname, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
@@ -22,8 +22,8 @@ const SCRIPT_KINDS = {
 const CHECKED = new Set([...Object.keys(SCRIPT_KINDS), ".css"]);
 const SKIPPED = /(^|\/)(node_modules|dist|\.vercel)\/|^web\/public\//;
 
-function emptyCounts() {
-  return Object.fromEntries(Object.keys(RULES).map((rule) => [rule, 0]));
+function normalize(text) {
+  return text.replace(/\s+/g, " ").trim();
 }
 
 function isConsoleCall(node) {
@@ -32,8 +32,8 @@ function isConsoleCall(node) {
   return ts.isIdentifier(expression) && expression.text === "console" && ["log", "debug"].includes(name.text);
 }
 
-function countScript(fileName, text) {
-  const counts = emptyCounts();
+function findInScript(fileName, text) {
+  const found = [];
   const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, SCRIPT_KINDS[extname(fileName)]);
   const comments = new Map();
   const collect = (ranges) => {
@@ -41,8 +41,8 @@ function countScript(fileName, text) {
   };
   const visit = (node) => {
     if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
-    if (ts.isNonNullExpression(node)) counts.non_null += 1;
-    if (isConsoleCall(node)) counts.console_log += 1;
+    if (ts.isNonNullExpression(node)) found.push({ rule: "non_null", text: node.getText(source) });
+    if (isConsoleCall(node)) found.push({ rule: "console_log", text: node.getText(source) });
     const children = node.getChildren(source);
     const isJsxText = node.kind === ts.SyntaxKind.JsxText;
     if (children.length === 0 && !isJsxText) {
@@ -54,27 +54,62 @@ function countScript(fileName, text) {
   visit(source);
   for (const body of comments.values()) {
     if (body.startsWith("#!")) continue;
-    counts.comment += 1;
-    if (body.includes("eslint-disable")) counts.eslint_disable += 1;
+    found.push({ rule: "comment", text: body });
+    if (body.includes("eslint-disable")) found.push({ rule: "eslint_disable", text: body });
   }
-  return counts;
+  return found.map((item) => ({ rule: item.rule, text: normalize(item.text) }));
 }
 
-export function countPatterns(fileName, text) {
+export function findPatterns(fileName, text) {
   const ext = extname(fileName);
   if (ext === ".css") {
-    const counts = emptyCounts();
-    counts.comment = (text.match(/\/\*[\s\S]*?\*\//g) ?? []).length;
-    return counts;
+    return (text.match(/\/\*[\s\S]*?\*\//g) ?? []).map((body) => ({ rule: "comment", text: normalize(body) }));
   }
-  if (ext in SCRIPT_KINDS) return countScript(fileName, text);
-  return emptyCounts();
+  if (ext in SCRIPT_KINDS) return findInScript(fileName, text);
+  return [];
 }
 
-export function increases(before, after) {
-  return Object.keys(RULES)
-    .filter((rule) => after[rule] > before[rule])
-    .map((rule) => ({ rule, before: before[rule], after: after[rule] }));
+const keyOf = ({ rule, text }) => `${rule} ${text}`;
+
+function minus(items, others) {
+  const left = new Map();
+  for (const item of others) left.set(keyOf(item), (left.get(keyOf(item)) ?? 0) + 1);
+  return items.filter((item) => {
+    const count = left.get(keyOf(item)) ?? 0;
+    left.set(keyOf(item), count - 1);
+    return count <= 0;
+  });
+}
+
+export function newPatterns(files, elsewhere = []) {
+  const diffs = files.map(({ path, basePath, beforeText, afterText }) => {
+    const before = beforeText === null ? [] : findPatterns(basePath, beforeText);
+    const after = afterText === null ? [] : findPatterns(path, afterText);
+    return { path, kept: afterText !== null, added: minus(after, before), removed: minus(before, after) };
+  });
+  const movedFrom = new Map();
+  for (const diff of diffs) {
+    for (const item of diff.removed) movedFrom.set(keyOf(item), [...(movedFrom.get(keyOf(item)) ?? []), { diff, item }]);
+  }
+  const known = new Set(elsewhere.map(keyOf));
+  return diffs
+    .map((diff) => {
+      const fresh = diff.added.filter((item) => {
+        const source = movedFrom.get(keyOf(item))?.shift();
+        if (!source) return !known.has(keyOf(item));
+        source.diff.removed.splice(source.diff.removed.indexOf(source.item), 1);
+        return false;
+      });
+      return { diff, fresh };
+    })
+    .filter(({ diff }) => diff.kept)
+    .flatMap(({ diff, fresh }) =>
+      Object.keys(RULES).flatMap((rule) => {
+        const added = fresh.filter((item) => item.rule === rule).map((item) => item.text);
+        const rise = added.length - diff.removed.filter((item) => item.rule === rule).length;
+        return rise > 0 ? [{ path: diff.path, rule, rise, texts: added }] : [];
+      }),
+    );
 }
 
 function git(args) {
@@ -94,25 +129,48 @@ function isChecked(path) {
 }
 
 function report(problems) {
-  for (const { path, rule, before, after } of problems) {
-    process.stderr.write(`${path}: ${rule} went from ${before} to ${after}. ${RULES[rule]}\n`);
+  for (const { path, rule, rise, texts } of problems) {
+    process.stderr.write(`${path}: ${rise} new ${rule}. ${RULES[rule]}\n`);
+    for (const text of texts) process.stderr.write(`  ${text.length > 100 ? `${text.slice(0, 97)}...` : text}\n`);
   }
 }
 
-function compare(path, basePath, baseRef) {
-  const beforeText = basePath ? tryGit(["show", `${baseRef}:${basePath}`]) : null;
-  const before = beforeText === null ? emptyCounts() : countPatterns(basePath, beforeText);
-  const after = countPatterns(path, readFileSync(path, "utf8"));
-  return increases(before, after).map((found) => ({ path, ...found }));
+function lines(text) {
+  return text.split("\n").filter(Boolean);
+}
+
+function changedFiles(baseRef) {
+  const current = (path) => (isChecked(path) && existsSync(path) ? readFileSync(path, "utf8") : null);
+  const atBase = (path) => (isChecked(path) ? tryGit(["show", `${baseRef}:${path}`]) : null);
+  const files = lines(git(["diff", "--name-status", "-M", baseRef])).map((line) => {
+    const [status, first, second] = line.split("\t");
+    const path = status.startsWith("R") ? second : first;
+    return {
+      path,
+      basePath: first,
+      beforeText: status.startsWith("A") ? null : atBase(first),
+      afterText: status.startsWith("D") ? null : current(path),
+    };
+  });
+  for (const path of lines(git(["ls-files", "--others", "--exclude-standard"]))) {
+    files.push({ path, basePath: path, beforeText: null, afterText: current(path) });
+  }
+  return files;
 }
 
 function checkFile(path) {
-  const top = tryGit(["rev-parse", "--show-toplevel"]);
-  if (top === null) return [];
-  const inside = tryGit(["ls-files", "--full-name", "--", path])?.trim() || null;
-  const relative = inside ?? tryGit(["ls-files", "--full-name", "--others", "--", path])?.trim();
-  if (!relative || !isChecked(relative) || !existsSync(path)) return [];
-  return compare(path, inside, "HEAD").map((found) => ({ ...found, path: relative }));
+  const top = tryGit(["rev-parse", "--show-toplevel"])?.trim();
+  if (!top) return [];
+  const target = relative(top, resolve(path)).split(sep).join("/");
+  if (!isChecked(target)) return [];
+  process.chdir(top);
+  const files = changedFiles("HEAD");
+  const onTarget = (problems) => problems.filter((found) => found.path === target);
+  if (onTarget(newPatterns(files)).length === 0) return [];
+  const elsewhere = lines(git(["ls-files", "--cached", "--others", "--exclude-standard"]))
+    .filter((other) => other !== target && isChecked(other) && existsSync(other))
+    .flatMap((other) => findPatterns(other, readFileSync(other, "utf8")));
+  return onTarget(newPatterns(files, elsewhere));
 }
 
 function checkBranch() {
@@ -127,20 +185,8 @@ function checkBranch() {
     process.stdout.write(`${message}Skipped on this machine.\n`);
     process.exit(0);
   }
-  const changed = new Map();
-  for (const line of git(["diff", "--name-status", "-M", base]).split("\n").filter(Boolean)) {
-    const [status, first, second] = line.split("\t");
-    if (status.startsWith("D")) continue;
-    if (status.startsWith("R")) changed.set(second, first);
-    else changed.set(first, status.startsWith("A") ? null : first);
-  }
-  for (const path of git(["ls-files", "--others", "--exclude-standard"]).split("\n").filter(Boolean)) {
-    changed.set(path, null);
-  }
-  const top = git(["rev-parse", "--show-toplevel"]).trim();
-  return [...changed]
-    .filter(([path]) => isChecked(path) && existsSync(`${top}/${path}`))
-    .flatMap(([path, basePath]) => compare(`${top}/${path}`, basePath, base).map((found) => ({ ...found, path })));
+  process.chdir(git(["rev-parse", "--show-toplevel"]).trim());
+  return newPatterns(changedFiles(base));
 }
 
 function main() {
