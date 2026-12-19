@@ -1,0 +1,7 @@
+[roles]
+builder = "disabled"
+reviewer = "disabled"
+
+[verification]
+budget_seconds = 120
+checks = [["npm.cmd", "run", "check"]]
